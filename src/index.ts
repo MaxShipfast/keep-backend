@@ -1,8 +1,10 @@
 /**
  * Keep scan backend — Cloudflare Worker.
  *
- * POST /scan  { imageBase64: string, mediaType?: 'image/jpeg' | 'image/png' }
- *   -> { food, proteinG, calories, carbsG, portion, confidence }
+ * POST /scan  { imageBase64: string, mediaType?: 'image/jpeg' | 'image/png', note?: string }
+ *   -> { food, proteinG, calories, carbsG, portion, confidence, noteApplied? }
+ *   `note` is the person's correction ("it was a double portion", "no rice"); the model re-reads the
+ *   photo with it, and the response says `noteApplied: true` so the app knows the note was used.
  *
  * Env vars:
  *   OPENAI_API_KEY  — required (set with `npx wrangler secret put OPENAI_API_KEY`)
@@ -43,11 +45,11 @@ const MEAL_SCHEMA = {
   schema: {
     type: 'object',
     properties: {
-      food: { type: 'string', description: 'Short name of the dish, e.g. "Grilled chicken salad"' },
+      food: { type: 'string', description: 'Short dish name, 2 to 5 words, no brackets or notes, e.g. "Grilled chicken salad"' },
       proteinG: { type: 'integer', description: 'Estimated grams of protein in the visible portion' },
       calories: { type: 'integer', description: 'Estimated total calories' },
       carbsG: { type: 'integer', description: 'Estimated grams of carbohydrates' },
-      portion: { type: 'string', description: 'Human-readable portion estimate, e.g. "1.5 cups"' },
+      portion: { type: 'string', description: 'Short portion estimate, at most 6 words, e.g. "1.5 cups" or "1 bowl, about 400 g"' },
       confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
     },
     required: ['food', 'proteinG', 'calories', 'carbsG', 'portion', 'confidence'],
@@ -59,6 +61,7 @@ const SYSTEM = `You estimate nutrition from a single food photo for a protein-tr
 Rules:
 - Estimate the VISIBLE portion only.
 - Protein accuracy matters most; calories and carbs are secondary.
+- Keep food a plain dish name the person would recognise ("Salmon poke bowl"), never a list of ingredients or a note about the portion.
 - If the image is not food, set food to "Not food detected", all numbers to 0, confidence "low".`;
 
 /**
@@ -114,7 +117,7 @@ export default {
 
     if (!env.OPENAI_API_KEY) return json({ error: 'Server not configured' }, 500);
 
-    let body: { imageBase64?: string; mediaType?: string };
+    let body: { imageBase64?: string; mediaType?: string; note?: string };
     try {
       body = await request.json();
     } catch {
@@ -125,6 +128,8 @@ export default {
       return json({ error: 'imageBase64 missing or too large (max ~6MB image)' }, 400);
     }
     const mediaType = body.mediaType === 'image/png' ? 'image/png' : 'image/jpeg';
+    // A short plain-text correction from the person; anything else is ignored.
+    const note = typeof body.note === 'string' ? body.note.replace(/\s+/g, ' ').trim().slice(0, 200) : '';
 
     const model = env.MODEL ?? DEFAULT_MODEL;
     // Reasoning models (GPT-5 family, o-series) "think" before answering. At the default effort a
@@ -152,7 +157,12 @@ export default {
               role: 'user',
               content: [
                 { type: 'image_url', image_url: { url: `data:${mediaType};base64,${imageBase64}` } },
-                { type: 'text', text: 'Estimate this meal.' },
+                {
+                  type: 'text',
+                  text: note
+                    ? `Estimate this meal. The person who ate it adds: "${note}". Where their note and the photo disagree, trust the note.`
+                    : 'Estimate this meal.',
+                },
               ],
             },
           ],
@@ -187,7 +197,8 @@ export default {
     if (!content) return json({ error: 'No structured result from model' }, 502);
 
     try {
-      return json(JSON.parse(content), 200);
+      const parsed = JSON.parse(content);
+      return json(note ? { ...parsed, noteApplied: true } : parsed, 200);
     } catch {
       return json({ error: 'Model returned invalid JSON' }, 502);
     }
@@ -204,16 +215,17 @@ const PRIVACY_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"
 <h1>Keep — Privacy Policy</h1>
 <p>Effective: October 2026</p>
 <h2>The short version</h2>
-<p>Keep works without an account, and then your health data stays on your phone. If you choose to create an account, we back your data up so you can restore it on a new phone, and you can delete the account and backup at any time in the app.</p>
+<p>Keep needs an account. Your plan and logs are kept on your phone and backed up to your account, so you can restore them on a new phone. You can delete the account and its backup at any time in the app.</p>
 <h2>Data stored on your device</h2>
-<p>Your quiz answers (medication, injection day, weight, training habits, goal), logged meals, workouts, weigh-ins, and scores are stored on your device. Without an account, deleting the app deletes this data and we cannot access it.</p>
-<h2>Accounts (optional)</h2>
-<p>You can create an account with Sign in with Apple or your email address. We then store your email address (or the private relay address Apple provides), your first name if Apple shares it, and a backup of your plan, meals, workouts and weigh-ins, so they can be restored on another phone. We also record your country from your phone's settings, how you signed up, when you first saw the Keep Pro offer, and whether you subscribe. This data is stored with Supabase, our database provider, and is only accessible to your account and to us.</p>
-<p>To delete your account, open Settings in the app and tap Delete account. This immediately and permanently deletes your account and backup from our servers. Data on your phone stays until you delete the app.</p>
+<p>Your quiz answers (medication, injection day or pill time, sex, age range, height, weight, goal weight, training habits and what you find hardest), logged meals, saved foods, water, workouts, weigh-ins, muscle checks (chair stands, push-ups and waist), medication log (doses, injection sites and side effects), questions you note for your prescriber, maintenance settings and scores are stored on your device and backed up to your account, as described below.</p>
+<p>The doctor visit report is made on your phone from this data. Nothing leaves your phone until you choose to share the PDF, and then only with the app or person you pick.</p>
+<h2>Accounts</h2>
+<p>You create an account with Sign in with Apple, Sign in with Google, or your email address and a password. We then store your email address (or the private relay address Apple provides), your first name if Apple or Google shares it, and a backup of your plan, meals, saved foods, workouts, weigh-ins, muscle checks and medication log, so they can be restored on another phone. We also record your country from your phone's settings, how you signed up, when you first saw the Keep Pro offer, and whether you subscribe. If you use a password, it is stored only in a one-way encrypted (hashed) form that nobody, including us, can read. This data is stored with Supabase, our database provider, and is only accessible to your account and to us.</p>
+<p>To delete your account, open Settings in the app and tap Delete account. This immediately and permanently deletes your account and backup from our servers, and the data on your phone.</p>
 <h2>Email</h2>
-<p>If you have an account, we may send emails about your plan and Keep Pro, such as reminders and offers, when you agreed to them or where the law allows it. Every email has an unsubscribe link. We never sell your data or share it for advertising.</p>
+<p>We don't send marketing or promotional email. If you have an account, we only email you when the account itself needs it, for example to confirm your email address or reset your password. We never sell your data or share it for advertising.</p>
 <h2>Meal photos</h2>
-<p>Keep asks your permission before it sends any meal photo for analysis. When you scan a meal, the photo is sent over an encrypted connection to our server, which forwards it to OpenAI's API to estimate nutrition. Keep does not store the photo. OpenAI does not use API data to train its models, and may retain it for up to 30 days for abuse monitoring before deleting it. You can log any meal by typing instead, and no photo is sent.</p>
+<p>Keep asks your permission before it sends any meal photo for analysis. When you scan a meal, or pick one photo from your library, that photo is sent over an encrypted connection to our server, which forwards it to OpenAI's API to estimate nutrition. If you add a note to correct a scan, the note is sent with the photo. Keep does not store the photo or the note. OpenAI does not use API data to train its models, and may retain it for up to 30 days for abuse monitoring before deleting it. You can log any meal by typing instead, and no photo is sent.</p>
 <h2>Purchases</h2>
 <p>Subscriptions are processed by Apple. We never see your payment details. Purchase state is managed by RevenueCat, our subscription infrastructure provider, using an anonymous identifier, or your account ID and email address if you have an account.</p>
 <h2>Analytics</h2>
