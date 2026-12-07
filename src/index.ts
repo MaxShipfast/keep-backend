@@ -213,7 +213,7 @@ const PAGE_STYLE = `<style>
 
 const PRIVACY_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Keep — Privacy Policy</title>${PAGE_STYLE}</head><body>
 <h1>Keep — Privacy Policy</h1>
-<p>Effective: October 2026</p>
+<p>Effective: December 2026</p>
 <h2>The short version</h2>
 <p>Keep needs an account. Your plan and logs are kept on your phone and backed up to your account, so you can restore them on a new phone. You can delete the account and its backup at any time in the app.</p>
 <h2>Data stored on your device</h2>
@@ -228,7 +228,11 @@ const PRIVACY_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"
 <p>Keep asks your permission before it sends any meal photo for analysis. When you scan a meal, or pick one photo from your library, that photo is sent over an encrypted connection to our server, which forwards it to OpenAI's API to estimate nutrition. If you add a note to correct a scan, the note is sent with the photo. Keep does not store the photo or the note. OpenAI does not use API data to train its models, and may retain it for up to 30 days for abuse monitoring before deleting it. You can log any meal by typing instead, and no photo is sent.</p>
 <h2>Purchases</h2>
 <p>Subscriptions are processed by Apple. We never see your payment details. Purchase state is managed by RevenueCat, our subscription infrastructure provider, using an anonymous identifier, or your account ID and email address if you have an account.</p>
+<h2>App updates</h2>
+<p>Expo delivers app updates. It receives your device's IP address and app version, not your health data.</p>
 <h2>Analytics</h2>
+<p>Keep asks once where you heard about it. The question is optional. If you answer, your answer is saved with your account and added to your RevenueCat record, so we can see which channels bring people to Keep.</p>
+<p>If you installed Keep from an ad in the App Store, Apple tells RevenueCat, our subscription provider, which Apple Ads campaign led to the install. We use this only to measure our own ads.</p>
 <p>Keep does not use analytics or advertising SDKs, and does not track you across other companies' apps or websites.</p>
 <h2>Not medical advice</h2>
 <p>Keep provides general nutrition tracking. It is not medical advice. Always follow your prescriber's instructions.</p>
@@ -238,11 +242,11 @@ const PRIVACY_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"
 
 const TERMS_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Keep — Terms of Use</title>${PAGE_STYLE}</head><body>
 <h1>Keep — Terms of Use</h1>
-<p>Effective: August 2026</p>
+<p>Effective: December 2026</p>
 <h2>Service</h2>
 <p>Keep is a nutrition-tracking app for people on GLP-1 medications. Nutrition estimates are AI-generated approximations and may be inaccurate. Keep is not a medical device and provides no medical advice; consult your prescriber for medical decisions.</p>
 <h2>Subscriptions</h2>
-<p>Keep Pro is an auto-renewing subscription billed through your Apple ID (yearly with a free trial, or weekly). It renews unless cancelled at least 24 hours before the period ends. Manage or cancel anytime in your device Settings. Apple's standard <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">EULA</a> applies.</p>
+<p>Keep Pro is an auto-renewing subscription billed through your Apple ID (yearly with a free trial, monthly, or weekly). It renews unless cancelled at least 24 hours before the period ends. Manage or cancel anytime in your device Settings. Apple's standard <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">EULA</a> applies.</p>
 <h2>Acceptable use</h2>
 <p>Don't abuse, reverse-engineer, or resell the service or its scanning API.</p>
 <h2>Liability</h2>
