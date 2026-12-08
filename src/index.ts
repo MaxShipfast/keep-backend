@@ -96,7 +96,7 @@ export default {
       return json({ ok: true, model: env.MODEL ?? DEFAULT_MODEL, configured: Boolean(env.OPENAI_API_KEY) }, 200);
     }
 
-    const PAGES: Record<string, string> = { '/privacy': PRIVACY_HTML, '/terms': TERMS_HTML, '/support': SUPPORT_HTML };
+    const PAGES: Record<string, string> = { '/privacy': PRIVACY_HTML, '/health-data': HEALTH_DATA_HTML, '/terms': TERMS_HTML, '/support': SUPPORT_HTML };
     if (request.method === 'GET' && PAGES[url.pathname]) {
       return new Response(PAGES[url.pathname], {
         headers: { 'Content-Type': 'text/html; charset=utf-8', ...CORS },
@@ -216,6 +216,7 @@ const PRIVACY_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"
 <p>Effective: December 2026</p>
 <h2>The short version</h2>
 <p>Keep needs an account. Your plan and logs are kept on your phone and backed up to your account, so you can restore them on a new phone. You can delete the account and its backup at any time in the app.</p>
+<p>Keep shares nothing with advertisers unless you allow ad measurement, which Keep asks about separately (see Ads and measurement). People in Washington, Nevada, Connecticut and other states with consumer health data laws should also read our <a href="/health-data">Consumer Health Data Privacy Policy</a>.</p>
 <h2>Data stored on your device</h2>
 <p>Your quiz answers (medication, injection day or pill time, sex, age range, height, weight, goal weight, training habits and what you find hardest), logged meals, saved foods, water, workouts, weigh-ins, muscle checks (chair stands, push-ups and waist), medication log (doses, injection sites and side effects), questions you note for your prescriber, maintenance settings and scores are stored on your device and backed up to your account, as described below.</p>
 <p>The doctor visit report is made on your phone from this data. Nothing leaves your phone until you choose to share the PDF, and then only with the app or person you pick.</p>
@@ -223,21 +224,69 @@ const PRIVACY_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"
 <p>You create an account with Sign in with Apple, Sign in with Google, or your email address and a password. We then store your email address (or the private relay address Apple provides), your first name if Apple or Google shares it, and a backup of your plan, meals, saved foods, workouts, weigh-ins, muscle checks and medication log, so they can be restored on another phone. We also record your country from your phone's settings, how you signed up, when you first saw the Keep Pro offer, and whether you subscribe. If you use a password, it is stored only in a one-way encrypted (hashed) form that nobody, including us, can read. This data is stored with Supabase, our database provider, and is only accessible to your account and to us.</p>
 <p>To delete your account, open Settings in the app and tap Delete account. This immediately and permanently deletes your account and backup from our servers, and the data on your phone.</p>
 <h2>Email</h2>
-<p>We don't send marketing or promotional email. If you have an account, we only email you when the account itself needs it, for example to confirm your email address or reset your password. We never sell your data or share it for advertising.</p>
+<p>We don't send marketing or promotional email. If you have an account, we only email you when the account itself needs it, for example to confirm your email address or reset your password.</p>
 <h2>Meal photos</h2>
 <p>Keep asks your permission before it sends any meal photo for analysis. When you scan a meal, or pick one photo from your library, that photo is sent over an encrypted connection to our server, which forwards it to OpenAI's API to estimate nutrition. If you add a note to correct a scan, the note is sent with the photo. Keep does not store the photo or the note. OpenAI does not use API data to train its models, and may retain it for up to 30 days for abuse monitoring before deleting it. You can log any meal by typing instead, and no photo is sent.</p>
 <h2>Purchases</h2>
-<p>Subscriptions are processed by Apple. We never see your payment details. Purchase state is managed by RevenueCat, our subscription infrastructure provider, using an anonymous identifier, or your account ID and email address if you have an account.</p>
+<p>Subscriptions are processed by Apple. We never see your payment details. Purchase state is managed by RevenueCat, our subscription infrastructure provider, using an anonymous identifier or your account ID. Keep 1.1.2 and later don't give RevenueCat your email address, and remove any email address an earlier version gave it.</p>
 <h2>App updates</h2>
 <p>Expo delivers app updates. It receives your device's IP address and app version, not your health data.</p>
-<h2>Analytics</h2>
+<h2>Ads and measurement</h2>
 <p>Keep asks once where you heard about it. The question is optional. If you answer, your answer is saved with your account and added to your RevenueCat record, so we can see which channels bring people to Keep.</p>
 <p>If you installed Keep from an ad in the App Store, Apple tells RevenueCat, our subscription provider, which Apple Ads campaign led to the install. We use this only to measure our own ads.</p>
-<p>Keep does not use analytics or advertising SDKs, and does not track you across other companies' apps or websites.</p>
+<p><strong>Meta (Facebook and Instagram), only if you allow it.</strong> From version 1.1.2, Keep shows Apple's tracking prompt once during setup, or when you turn on ad measurement in Settings &rarr; Privacy. Only if you allow tracking there, Keep then asks its own question about ad measurement. Only if you allow that too, Keep tells Meta Platforms, Inc. that you installed and opened Keep and whether you started a trial or subscription, with your phone's advertising ID, Meta's app ID for your phone, your IP address and your device model. This comes from Meta's software in the app and from RevenueCat. Because Keep is for people on GLP-1 medication, this could suggest to Meta that you take one. We use it to measure and improve our ads. We never share your meals, medication, doses, weight or logs.</p>
+<p>If you say no to either question, nothing is sent to Meta. You can stop it at any time in Keep's Settings &rarr; Privacy, or in your iPhone's Settings &rarr; Privacy &amp; Security &rarr; Tracking. Keep has no other advertising or analytics software.</p>
 <h2>Not medical advice</h2>
 <p>Keep provides general nutrition tracking. It is not medical advice. Always follow your prescriber's instructions.</p>
 <h2>Contact</h2>
 <p>Questions: <a href="mailto:info@shipfast.agency">info@shipfast.agency</a></p>
+</body></html>`;
+
+const HEALTH_DATA_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Keep — Consumer Health Data Privacy Policy</title>${PAGE_STYLE}</head><body>
+<h1>Keep — Consumer Health Data Privacy Policy</h1>
+<p>Effective: December 2026</p>
+<p>This policy explains how Keep: GLP-1 Protein Tracker ("Keep", "we") handles consumer health data. It covers people in Washington, Nevada, Connecticut and other US states with similar laws. It adds to our <a href="/privacy">Privacy Policy</a>. You can reach us at <a href="mailto:info@shipfast.agency">info@shipfast.agency</a>.</p>
+<h2>1. The consumer health data we collect, and why</h2>
+<ul>
+<li><strong>Medication information:</strong> the GLP-1 medication you take, your injection day or pill time, and the doses and injection sites you log. Used for your plan, reminders, medication log and doctor report.</li>
+<li><strong>Symptoms and side effects:</strong> side effects and queasy days you log. Used to show patterns, and gentler meal ideas on bad days.</li>
+<li><strong>Body measurements:</strong> sex, age range, height, weight, goal weight, waist and weigh-ins. Used to set your protein goal and show your progress.</li>
+<li><strong>Fitness and muscle data:</strong> workouts, muscle checks (chair stands, push-ups) and training habits. Used for strength plans and muscle checks.</li>
+<li><strong>Nutrition:</strong> meals you log, saved foods, water, and meal photos you choose to scan. Used for protein and nutrition tracking.</li>
+<li><strong>Notes for your prescriber:</strong> questions you write down. Used for your doctor report.</li>
+<li><strong>What can be inferred from using Keep:</strong> that you likely take a GLP-1 medication. Used for Keep's features only, unless you allow ad measurement (section 3).</li>
+</ul>
+<p>We collect this data only to provide the features you ask for. We use it for other purposes only with your consent.</p>
+<h2>2. Where it comes from</h2>
+<ul>
+<li><strong>You:</strong> what you enter in Keep.</li>
+<li><strong>Your phone:</strong> the photos you choose to scan.</li>
+<li><strong>Keep itself:</strong> the logs and summaries the app creates from what you enter.</li>
+</ul>
+<h2>3. Who we share it with</h2>
+<ul>
+<li><strong>Supabase</strong>, our database provider: your plan and logs (everything in section 1 except meal photos), to store your backup so you can restore it. Needed to provide your account.</li>
+<li><strong>Our server on Cloudflare, and OpenAI's API:</strong> meal photos and the notes you add to correct a scan, to estimate nutrition. The photo isn't stored. Keep asks before it sends any photo.</li>
+<li><strong>RevenueCat</strong>, our subscription provider, <strong>and Apple:</strong> your account ID and subscription status, to manage your subscription.</li>
+<li><strong>Apple and RevenueCat:</strong> which Apple Ads campaign led to your install, to measure our Apple ads.</li>
+<li><strong>Meta Platforms, Inc.</strong> (Facebook and Instagram), directly and through RevenueCat: that you installed Keep and started a trial or subscription, with your phone's advertising ID, Meta's app ID for your phone, your IP address and your device model, to measure and improve our ads. <strong>Only if you allow it</strong>, in a separate question after Apple's tracking prompt. You can withdraw at any time.</li>
+</ul>
+<p>We don't sell consumer health data. We have no affiliates. Our service providers use your data only to provide their service to us.</p>
+<p><strong>Nevada:</strong> if you allow ad measurement, Meta may collect information about your use of Keep over time and across other apps and websites. If you don't allow it, no third party collects consumer health data from Keep across other apps or websites.</p>
+<h2>4. Your rights</h2>
+<p>You can:</p>
+<ul>
+<li><strong>confirm</strong> whether we collect, share or sell your consumer health data, and <strong>get a copy</strong> of it;</li>
+<li>get a <strong>list of everyone we've shared it with</strong>, with their contact details;</li>
+<li><strong>withdraw your consent:</strong> for ad measurement, use Settings &rarr; Privacy &rarr; Ad measurement with Meta in Keep; for anything else, email us;</li>
+<li><strong>delete</strong> your data: use Settings &rarr; Delete account in Keep, which deletes your account, your backup and the data on your phone, or email us.</li>
+</ul>
+<p><strong>How to ask:</strong> email <a href="mailto:info@shipfast.agency">info@shipfast.agency</a> with the subject "Consumer health data request". We may need to confirm the request comes from you. We reply within 45 days. If we need more time, we'll tell you, and we'll take at most 45 more days. We don't charge for requests.</p>
+<p><strong>Appeals:</strong> if we refuse a request, email us with the subject "Appeal" within 45 days. We'll answer within 45 days. If you're still unhappy, you can contact the Washington State Attorney General at <a href="https://www.atg.wa.gov/file-complaint">atg.wa.gov/file-complaint</a>, or the Attorney General of your state.</p>
+<h2>5. Changes to this policy</h2>
+<p>We'll show the new effective date at the top, and tell you in the app when anything important changes. We won't collect or share consumer health data in a new way without your consent.</p>
+<h2>6. Contact</h2>
+<p><a href="mailto:info@shipfast.agency">info@shipfast.agency</a></p>
 </body></html>`;
 
 const TERMS_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Keep — Terms of Use</title>${PAGE_STYLE}</head><body>
