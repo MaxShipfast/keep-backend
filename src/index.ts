@@ -213,10 +213,10 @@ const PAGE_STYLE = `<style>
 
 const PRIVACY_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Keep — Privacy Policy</title>${PAGE_STYLE}</head><body>
 <h1>Keep — Privacy Policy</h1>
-<p>Effective: December 2026</p>
+<p>Effective: 10 December 2026</p>
 <h2>The short version</h2>
 <p>Keep needs an account. Your plan and logs are kept on your phone and backed up to your account, so you can restore them on a new phone. You can delete the account and its backup at any time in the app.</p>
-<p>Keep shares nothing with advertisers unless you allow ad measurement, which Keep asks about separately (see Ads and measurement). People in Washington, Nevada, Connecticut and other states with consumer health data laws should also read our <a href="/health-data">Consumer Health Data Privacy Policy</a>.</p>
+<p>Keep shares nothing with advertisers unless you allow ad measurement, which Keep asks about separately. The one exception is Apple's anonymous install count, which names no one (see Ads and measurement). People in Washington, Nevada, Connecticut and other states with consumer health data laws should also read our <a href="/health-data">Consumer Health Data Privacy Policy</a>.</p>
 <h2>Data stored on your device</h2>
 <p>Your quiz answers (medication, injection day or pill time, sex, age range, height, weight, goal weight, training habits and what you find hardest), logged meals, saved foods, water, workouts, weigh-ins, muscle checks (chair stands, push-ups and waist), medication log (doses, injection sites and side effects), questions you note for your prescriber, maintenance settings and scores are stored on your device and backed up to your account, as described below.</p>
 <p>The doctor visit report is made on your phone from this data. Nothing leaves your phone until you choose to share the PDF, and then only with the app or person you pick.</p>
@@ -234,8 +234,9 @@ const PRIVACY_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"
 <h2>Ads and measurement</h2>
 <p>Keep asks once where you heard about it. The question is optional. If you answer, your answer is saved with your account and added to your RevenueCat record, so we can see which channels bring people to Keep.</p>
 <p>If you installed Keep from an ad in the App Store, Apple tells RevenueCat, our subscription provider, which Apple Ads campaign led to the install. We use this only to measure our own ads.</p>
+<p><strong>Apple's anonymous install count, for everyone.</strong> From 10 December 2026, Keep registers itself once with Apple's SKAdNetwork when it opens. If an ad in another app, such as Facebook or Instagram, led to your install, Apple may later tell that ad network that one of its ads led to an install of Keep. Apple sends this from your phone after a delay, without your name, account, advertising ID or anything you log in Keep, though like any internet request it may show the network (IP) address it comes from. Keep itself sends nothing for this.</p>
 <p><strong>Meta (Facebook and Instagram), only if you allow it.</strong> From version 1.1.2, Keep shows Apple's tracking prompt once during setup, or when you turn on ad measurement in Settings &rarr; Privacy. Only if you allow tracking there, Keep then asks its own question about ad measurement. Only if you allow that too, Keep tells Meta Platforms, Inc. that you installed and opened Keep and whether you started a trial or subscription, and its price, with your phone's advertising ID, Meta's app ID for your phone, your IP address, your device model and a scrambled (hashed) form of your Keep account ID. This comes from Meta's software in the app and from RevenueCat. Because Keep is for people on GLP-1 medication, this could suggest to Meta that you take one. We use it to measure and improve our ads. We never share your meals, medication, doses, weight or logs.</p>
-<p>If you say no to either question, nothing is sent to Meta. You can stop it at any time in Keep's Settings &rarr; Privacy, or in your iPhone's Settings &rarr; Privacy &amp; Security &rarr; Tracking. Keep has no other advertising or analytics software.</p>
+<p>If you say no to either question, Keep sends nothing to Meta; only Apple's anonymous install count above applies. You can stop it at any time in Keep's Settings &rarr; Privacy, or in your iPhone's Settings &rarr; Privacy &amp; Security &rarr; Tracking. Keep has no other advertising or analytics software.</p>
 <h2>Not medical advice</h2>
 <p>Keep provides general nutrition tracking. It is not medical advice. Always follow your prescriber's instructions.</p>
 <h2>Contact</h2>
